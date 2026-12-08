@@ -1,11 +1,6 @@
 # Haitsuki Kohaku - Profile
 
 ## Creative Work
-### Indie Game Project
-- **Title:** J·N·W (救世 - NEW WORLD / JUDGEMENT SAVIOR - NEW WORLD)
-- **Genre:** Open-World 3D ARPG
-- **Official Site:** [https://ash-moon-amber.github.io/jiushi-new-world/](https://ash-moon-amber.github.io/jiushi-new-world/)
-- **Philosophy[JA]:** [https://ash-moon-amber.github.io/ama/2026/11/08/2026-11-08-2305.html](https://ash-moon-amber.github.io/ama/2026/11/08/2026-11-08-2305.html)
 
 
 ## Brain
@@ -57,6 +52,13 @@
   - [ツギクル［ 灰月 琥珀 ］](https://www.tugikuru.jp/author?id=56736)
   - [ノベマ！［ 灰月 琥珀 ］](https://novema.jp/member/n1396292)
   - [Tails［ 灰月 琥珀 ］](https://tales.note.com/ash_moon_amber)
+
+### Indie Game Project
+2026.12.8 プロジェクト凍結
+- **Title:** J·N·W (救世 - NEW WORLD / JUDGEMENT SAVIOR - NEW WORLD)
+- **Genre:** Open-World 3D ARPG
+- **Official Site:** [https://ash-moon-amber.github.io/jiushi-new-world/](https://ash-moon-amber.github.io/jiushi-new-world/)
+- **Philosophy[JA]:** [https://ash-moon-amber.github.io/ama/2026/11/08/2026-11-08-2305.html](https://ash-moon-amber.github.io/ama/2026/11/08/2026-11-08-2305.html)
 
 
 ---
