@@ -25,6 +25,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set deploy timestamp
+        run: echo "DEPLOY_TS=$(date +'\%Y\%m\%d\%H\%M\%S')" >> "$GITHUB_ENV"
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -132,66 +135,4 @@ jobs:
           {% extends "base.html" %}
           {% block extrahead %}
             {{ super() }}
-            <meta property="og:type" content="website" />
-            <meta property="og:title" content="{% if page and page.title %}{{ page.title }} - {% endif %}{{ config.site_name }}" />
-            <meta property="og:description" content="{{ config.site_description }}" />
-            <meta property="og:url" content="{{ config.site_url }}" />
-            <meta property="og:image" content="{{ config.site_url }}assets/og-image.png" />
-            <meta property="og:image:width" content="1200" />
-            <meta property="og:image:height" content="630" />
-            <meta name="twitter:card" content="summary_large_image" />
-            <meta name="twitter:title" content="{% if page and page.title %}{{ page.title }} - {% endif %}{{ config.site_name }}" />
-            <meta name="twitter:image" content="{{ config.site_url }}assets/og-image.png" />
-          {% endblock %}
-          EOF
-
-          cat <<'EOF' > overrides/404.html
-          {% extends "base.html" %}
-
-          {% block extrahead %}
-            {{ super() }}
-            <base href="/ama/">
-          {% endblock %}
-
-          {% block content %}
-            <div align="center" style="margin-top: 4em;">
-              <p>
-                <img src="/ama/assets/logo.png" alt="Logo">
-              </p>
-              <h1 id="404-not-found">404 Not Found</h1>
-              <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 2em 0;">
-              <p>
-                お探しのページは見つかりませんでした。<br>
-                URLが変更されたか、削除された可能性があります。
-              </p>
-              <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 2em 0;">
-              <div style="margin-top: 2em;">
-                <a href="/ama/">ホームへ戻る</a>
-              </div>
-            </div>
-          {% endblock %}
-          EOF
-
-      # 3. mkdocs.yml を生成
-      - name: Create mkdocs.yml
-        run: |
-          TS="20261209063355"
-
-          cat <<'EOF' > mkdocs.yml
-          site_name: 灰月琥珀 - Ash Moon Amber
-          site_url: https://ash-moon-amber.github.io/ama/
-          site_description: 琥珀の技術と日常の記録
-          repo_name: GitHub
-          repo_url: https://github.com/ash-moon-amber/ama
-
-          use_directory_urls: false
-
-          theme:
-            name: material
-            custom_dir: overrides
-            not_found_template: 404.html
-            language: ja
-            logo: assets/logo.png
-            favicon: assets/logo.png
-            palette:
-              - media: "(prefers-color-scheme: dark
+            <meta property="og:type"
