@@ -231,8 +231,8 @@ jobs:
 
           nav:
             - Blog:
-                - index.md
-                - Tags: tags.md
+              - index.md
+              - Tags: tags.md
             - Profile: profile.md
 
           extra_css:
@@ -247,71 +247,4 @@ jobs:
                 post_dir: posts
                 draft_if_future: false
                 post_url_format: "{date}/{file}"
-                archive_url_date_format: yyyy/MM
-                archive_date_format: yyyy年MM月
-            - search
-            - glightbox:
-                touchNavigation: true
-                loop: false
-                effect: zoom
-                slide_effect: slide
-            - tags:
-                tags_file: tags.md
-            - rss:
-                match_path: posts/.*
-
-          docs_dir: src
-          site_dir: site
-          EOF
-
-          sed -i "s/TIMESTAMP_PLACEHOLDER/$TS/g" mkdocs.yml
-
-      # 4. ビルド実行
-      - name: Build MkDocs
-        run: mkdocs build
-
-      # 5. 公開ディレクトリ(public)の整理
-      - name: Prepare Public Directory
-        run: |
-          rm -rf public
-          mkdir -p public
-
-          if [ -d "site" ]; then
-            cp -r site/* public/
-          fi
-
-          if [ -d "src/stylesheets" ]; then
-            mkdir -p public/stylesheets
-            cp -r src/stylesheets/* public/stylesheets/
-          fi
-
-          if [ -d "src/javascripts" ]; then
-            mkdir -p public/javascripts
-            cp -r src/javascripts/* public/javascripts/
-          fi
-
-          if [ -d "src/img" ]; then
-            mkdir -p public/img
-            cp -r src/img/* public/img/
-          fi
-
-          if [ -d "src/assets" ]; then
-            mkdir -p public/assets
-            cp -r src/assets/* public/assets/
-          fi
-
-          if [ -f "site/404.html" ]; then
-            cp site/404.html public/404.html
-          fi
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: './public'
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+                archive_
