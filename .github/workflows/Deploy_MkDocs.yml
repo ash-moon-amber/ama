@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set deploy timestamp
-        run: echo "DEPLOY_TS=$(date +'\%Y\%m\%d\%H\%M\%S')" >> "$GITHUB_ENV"
+        run: echo "DEPLOY_TS=$(date +'%Y%m%d%H%M%S')" >> "$GITHUB_ENV"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -135,4 +135,216 @@ jobs:
           {% extends "base.html" %}
           {% block extrahead %}
             {{ super() }}
-            <meta property="og:type"
+            <meta property="og:type" content="website" />
+            <meta property="og:title" content="{% if page and page.title %}{{ page.title }} - {% endif %}{{ config.site_name }}" />
+            <meta property="og:description" content="{{ config.site_description }}" />
+            <meta property="og:url" content="{{ config.site_url }}" />
+            <meta property="og:image" content="{{ config.site_url }}assets/og-image.png" />
+            <meta property="og:image:width" content="1200" />
+            <meta property="og:image:height" content="630" />
+            <meta name="twitter:card" content="summary_large_image" />
+            <meta name="twitter:title" content="{% if page and page.title %}{{ page.title }} - {% endif %}{{ config.site_name }}" />
+            <meta name="twitter:image" content="{{ config.site_url }}assets/og-image.png" />
+          {% endblock %}
+          EOF
+
+          cat <<'EOF' > overrides/404.html
+          {% extends "base.html" %}
+
+          {% block extrahead %}
+            {{ super() }}
+            <base href="/ama/">
+          {% endblock %}
+
+          {% block content %}
+            <div align="center" style="margin-top: 4em;">
+              <p>
+                <img src="/ama/assets/logo.png" alt="Logo">
+              </p>
+              <h1 id="404-not-found">404 Not Found</h1>
+              <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 2em 0;">
+              <p>
+                お探しのページは見つかりませんでした。<br>
+                URLが変更されたか、削除された可能性があります。
+              </p>
+              <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 2em 0;">
+              <div style="margin-top: 2em;">
+                <a href="/ama/">ホームへ戻る</a>
+              </div>
+            </div>
+          {% endblock %}
+          EOF
+
+      # 3. mkdocs.yml を生成
+      - name: Create mkdocs.yml
+        run: |
+          cat <<'EOF' > mkdocs.yml
+          site_name: 灰月琥珀 - Ash Moon Amber
+          site_url: https://ash-moon-amber.github.io/ama/
+          site_description: 琥珀の技術と日常の記録
+          repo_name: GitHub
+          repo_url: https://github.com/ash-moon-amber/ama
+
+          use_directory_urls: false
+
+          theme:
+            name: material
+            custom_dir: overrides
+            not_found_template: 404.html
+            language: ja
+            logo: assets/logo.png
+            favicon: assets/logo.png
+            palette:
+              - media: "(prefers-color-scheme: dark)"
+                scheme: slate
+                primary: black
+                accent: indigo
+                toggle:
+                  icon: material/brightness-4
+                  name: ダークモード
+              - media: "(prefers-color-scheme: light)"
+                scheme: default
+                primary: black
+                accent: indigo
+                toggle:
+                  icon: material/brightness-5
+                  name: ライトモード
+            features:
+              - navigation.tabs
+              - navigation.indexes
+              - navigation.sections
+              - toc.integrate
+              - content.code.copy
+
+          markdown_extensions:
+            - nl2br
+            - pymdownx.highlight:
+                anchor_linenums: true
+                line_spans: __span
+                pygments_lang_class: true
+            - pymdownx.inlinehilite
+            - pymdownx.snippets
+            - pymdownx.superfences:
+                custom_fences:
+                  - name: mermaid
+                    class: mermaid
+                    format: !!python/name:pymdownx.superfences.fence_code_format
+
+          nav:
+            - Blog:
+              - index.md
+              - Tags: tags.md
+            - Profile: profile.md
+
+          extra_css:
+            - stylesheets/extra.css?v=TIMESTAMP_PLACEHOLDER
+
+          extra_javascript:
+            - javascripts/zoom.js?v=TIMESTAMP_PLACEHOLDER
+
+          plugins:
+            - blog:
+                blog_dir: .
+                post_dir: posts
+                draft_if_future: false
+                post_url_format: "{date}/{file}"
+                archive_url_date_format: yyyy/MM
+                archive_date_format: yyyy年MM月
+            - search
+            - glightbox:
+                touchNavigation: true
+                loop: false
+                effect: zoom
+                slide_effect: slide
+            - tags:
+                tags_file: tags.md
+            - rss:
+                match_path: posts/.*
+
+          docs_dir: src
+          site_dir: site
+          EOF
+
+          sed -i "s/TIMESTAMP_PLACEHOLDER/$DEPLOY_TS/g" mkdocs.yml
+
+      # 4. ビルド実行
+      - name: Build MkDocs
+        run: mkdocs build
+
+      # 5. 公開ディレクトリ(public)の整理
+      - name: Prepare Public Directory
+        run: |
+          rm -rf public
+          mkdir -p public
+
+          if [ -d "site" ]; then
+            cp -r site/* public/
+          fi
+
+          if [ -d "src/stylesheets" ]; then
+            mkdir -p public/stylesheets
+            cp -r src/stylesheets/* public/stylesheets/
+          fi
+
+          if [ -d "src/javascripts" ]; then
+            mkdir -p public/javascripts
+            cp -r src/javascripts/* public/javascripts/
+          fi
+
+          if [ -d "src/img" ]; then
+            mkdir -p public/img
+            cp -r src/img/* public/img/
+          fi
+
+          if [ -d "src/assets" ]; then
+            mkdir -p public/assets
+            cp -r src/assets/* public/assets/
+          fi
+
+          if [ -f "site/404.html" ]; then
+            cp site/404.html public/404.html
+          fi
+
+      # 6. HTML内の自サイトリンク・画像等に最新の ?v=タイムスタンプ を一括付与
+      - name: Append cache-busting query to links in HTML
+        run: |
+          python3 - <<'PY'
+          import os, re
+
+          ts = os.environ["DEPLOY_TS"]
+          pattern = re.compile(
+              r'((?:href|src)=["\'])([^"\'#?]+(?:\.(?:html|css|js|png|jpg|jpeg|webp|gif|svg)))((?:#[^"\']*)?)(["\'])',
+              re.IGNORECASE,
+          )
+
+          for root, _, files in os.walk("public"):
+              for fn in files:
+                  if not fn.endswith(".html"):
+                      continue
+                  path = os.path.join(root, fn)
+                  with open(path, "r", encoding="utf-8") as f:
+                      content = f.read()
+
+                  def repl(m):
+                      prefix, url, anchor, quote = m.groups()
+                      if url.startswith(("http://", "https://", "mailto:", "tel:")):
+                          return m.group(0)
+                      return f"{prefix}{url}?v={ts}{anchor}{quote}"
+
+                  new_content = pattern.sub(repl, content)
+                  if new_content != content:
+                      with open(path, "w", encoding="utf-8") as f:
+                          f.write(new_content)
+          PY
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: './public'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
