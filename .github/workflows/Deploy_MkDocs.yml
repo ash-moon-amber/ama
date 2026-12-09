@@ -44,17 +44,17 @@ jobs:
           mkdir -p src/javascripts
           mkdir -p src/img
           mkdir -p src/assets
-          
+
           if [ ! -f "src/index.md" ]; then
             echo "# ホーム" > src/index.md
           fi
-          
+
           rm -f src/404.md
-          
+
           cat <<'EOF' > src/stylesheets/extra.css
           /* 1. リンクとタイトルの太字化 */
-          .md-typeset a, 
-          .md-nav__link, 
+          .md-typeset a,
+          .md-nav__link,
           .md-post__title a,
           .md-typeset h1,
           .md-typeset h2,
@@ -104,7 +104,7 @@ jobs:
               border-radius: 4px;
           }
           EOF
-          
+
           # ★ JSによるGLightboxの強制適用（Materialの遷移対応）
           cat <<'EOF' > src/javascripts/zoom.js
           document$.subscribe(function() {
@@ -127,7 +127,7 @@ jobs:
       - name: Create overrides
         run: |
           mkdir -p overrides
-          
+
           cat <<'EOF' > overrides/main.html
           {% extends "base.html" %}
           {% block extrahead %}
@@ -144,15 +144,15 @@ jobs:
             <meta name="twitter:image" content="{{ config.site_url }}assets/og-image.png" />
           {% endblock %}
           EOF
-          
+
           cat <<'EOF' > overrides/404.html
           {% extends "base.html" %}
-          
+
           {% block extrahead %}
             {{ super() }}
             <base href="/ama/">
           {% endblock %}
-          
+
           {% block content %}
             <div align="center" style="margin-top: 4em;">
               <p>
@@ -176,14 +176,14 @@ jobs:
       - name: Create mkdocs.yml
         run: |
           TS=$(date +'%Y%m%d%H%M%S')
-          
+
           cat <<'EOF' > mkdocs.yml
           site_name: 灰月琥珀 - Ash Moon Amber
           site_url: https://ash-moon-amber.github.io/ama/
           site_description: 琥珀の技術と日常の記録
           repo_name: GitHub
           repo_url: https://github.com/ash-moon-amber/ama
-          
+
           use_directory_urls: false
 
           theme:
@@ -231,10 +231,10 @@ jobs:
 
           nav:
             - Blog:
-              - index.md
-              - Tags: tags.md
+                - index.md
+                - Tags: tags.md
             - Profile: profile.md
-          
+
           extra_css:
             - stylesheets/extra.css?v=TIMESTAMP_PLACEHOLDER
 
@@ -275,11 +275,11 @@ jobs:
         run: |
           rm -rf public
           mkdir -p public
-          
+
           if [ -d "site" ]; then
             cp -r site/* public/
           fi
-          
+
           if [ -d "src/stylesheets" ]; then
             mkdir -p public/stylesheets
             cp -r src/stylesheets/* public/stylesheets/
@@ -289,12 +289,12 @@ jobs:
             mkdir -p public/javascripts
             cp -r src/javascripts/* public/javascripts/
           fi
-          
+
           if [ -d "src/img" ]; then
             mkdir -p public/img
             cp -r src/img/* public/img/
           fi
-          
+
           if [ -d "src/assets" ]; then
             mkdir -p public/assets
             cp -r src/assets/* public/assets/
