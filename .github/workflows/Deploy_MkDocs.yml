@@ -175,7 +175,7 @@ jobs:
       # 3. mkdocs.yml を生成
       - name: Create mkdocs.yml
         run: |
-          TS=$(date +'%Y%m%d%H%M%S')
+          TS="20261209063355"
 
           cat <<'EOF' > mkdocs.yml
           site_name: 灰月琥珀 - Ash Moon Amber
@@ -194,57 +194,4 @@ jobs:
             logo: assets/logo.png
             favicon: assets/logo.png
             palette:
-              - media: "(prefers-color-scheme: dark)"
-                scheme: slate
-                primary: black
-                accent: indigo
-                toggle:
-                  icon: material/brightness-4
-                  name: ダークモード
-              - media: "(prefers-color-scheme: light)"
-                scheme: default
-                primary: black
-                accent: indigo
-                toggle:
-                  icon: material/brightness-5
-                  name: ライトモード
-            features:
-              - navigation.tabs
-              - navigation.indexes
-              - navigation.sections
-              - toc.integrate
-              - content.code.copy
-
-          markdown_extensions:
-            - nl2br
-            - pymdownx.highlight:
-                anchor_linenums: true
-                line_spans: __span
-                pygments_lang_class: true
-            - pymdownx.inlinehilite
-            - pymdownx.snippets
-            - pymdownx.superfences:
-                custom_fences:
-                  - name: mermaid
-                    class: mermaid
-                    format: !!python/name:pymdownx.superfences.fence_code_format
-
-          nav:
-            - Blog:
-              - index.md
-              - Tags: tags.md
-            - Profile: profile.md
-
-          extra_css:
-            - stylesheets/extra.css?v=TIMESTAMP_PLACEHOLDER
-
-          extra_javascript:
-            - javascripts/zoom.js?v=TIMESTAMP_PLACEHOLDER
-
-          plugins:
-            - blog:
-                blog_dir: .
-                post_dir: posts
-                draft_if_future: false
-                post_url_format: "{date}/{file}"
-                archive_
+              - media: "(prefers-color-scheme: dark
